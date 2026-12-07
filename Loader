@@ -1,10 +1,7 @@
 --[[
-	Shark
-	- 
-	-  tema: Sakura / Black / White / Summer / Winter / Halloween / Ramazan
-	  
+	Shark / Alien Loader
+	- tema: Galaxy / Sakura / Black / White / Summer / Winter / Halloween / Ramazan
 ]]
-
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -12,9 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local TextService = game:GetService("TextService")
 local Lighting = game:GetService("Lighting")
 local CoreGui = game:GetService("CoreGui")
-
 local LocalPlayer = Players.LocalPlayer
-
 ------------------------------------------------------------
 -- AYARLAR
 ------------------------------------------------------------
@@ -23,10 +18,9 @@ local CONFIG = {
 	Discord = "discord.gg/sutwEhZcrC",
 	WelcomeText = "Welcome To Alien",
 	WelcomeDuration = 5,       -- Welcome kaç saniye kalsın
-	DefaultTheme = "Winter",    -- Sakura / Black / White / Summer / Winter / Halloween / Ramazan
+	DefaultTheme = "Galaxy",   -- Galaxy / Sakura / Black / White / Summer / Winter / Halloween / Ramazan
 	CloseAfterLoad = true,     -- Load başarılı olunca menü kapansın mı
 }
-
 ------------------------------------------------------------
 -- OYUNLAR (BURAYA EKLE)
 -- Yeni oyun eklemek için bir satırı kopyalayıp yapıştır.
@@ -40,11 +34,21 @@ local GAMES = {
 	{ Name = "Murder Mystery 2", Icon = "rbxassetid://95481166084870", Desc = "6.12.2026", Url = "https://raw.githubusercontent.com/misawww1337-sudo/ReaperFatal/refs/heads/main/mm2" },
 	{ Name = "99 Night In The Forest", Icon = "1", Desc = "Under development", Url = "" },
 }
-
 ------------------------------------------------------------
 -- TEMALAR
 ------------------------------------------------------------
 local THEMES = {
+	-- Uzay, yıldızlar, mor-pembe-siyah galaxy teması
+	Galaxy = {
+		Background = Color3.fromRGB(9, 3, 20),
+		Surface = Color3.fromRGB(24, 10, 46),
+		Accent = Color3.fromRGB(225, 75, 235),
+		AccentText = Color3.fromRGB(255, 255, 255),
+		Text = Color3.fromRGB(250, 240, 255),
+		SurfaceText = Color3.fromRGB(245, 220, 255),
+		SubText = Color3.fromRGB(190, 145, 225),
+		Stroke = Color3.fromRGB(105, 45, 155),
+	},
 	Sakura = {
 		Background = Color3.fromRGB(255, 192, 214),
 		Surface = Color3.fromRGB(255, 242, 247),
@@ -120,9 +124,9 @@ local THEMES = {
 		Stroke = Color3.fromRGB(32, 105, 90),
 	},
 }
-
 -- { Tema adı, Renk1, (isteğe bağlı) Renk2 }  -> 2 renk varsa gradyanlı daire olur
 local CIRCLES = {
+	{ "Galaxy", Color3.fromRGB(240, 80, 210), Color3.fromRGB(35, 8, 80) },
 	{ "Sakura", Color3.fromRGB(255, 120, 170) },
 	{ "Black", Color3.fromRGB(8, 8, 8) },
 	{ "White", Color3.fromRGB(255, 255, 255) },
@@ -131,7 +135,6 @@ local CIRCLES = {
 	{ "Halloween", Color3.fromRGB(255, 125, 0), Color3.fromRGB(95, 30, 140) },
 	{ "Ramazan", Color3.fromRGB(245, 195, 65), Color3.fromRGB(10, 110, 90) },
 }
-
 ------------------------------------------------------------
 -- YARDIMCI FONKSİYONLAR
 ------------------------------------------------------------
@@ -146,7 +149,6 @@ pcall(function()
 		if e then e:Destroy() end
 	end
 end)
-
 local function create(class, props)
 	local inst = Instance.new(class)
 	local parent = props.Parent
@@ -156,7 +158,6 @@ local function create(class, props)
 	inst.Parent = parent
 	return inst
 end
-
 local function tween(inst, time, props, style, dir)
 	local t = TweenService:Create(
 		inst,
@@ -166,22 +167,18 @@ local function tween(inst, time, props, style, dir)
 	t:Play()
 	return t
 end
-
 local function corner(inst, px)
 	return create("UICorner", { CornerRadius = px and UDim.new(0, px) or UDim.new(1, 0), Parent = inst })
 end
-
 -- Tema sistemi
 local currentTheme = CONFIG.DefaultTheme
 local registry = {}
 local themeListeners = {}
-
 local function bind(inst, prop, key)
 	table.insert(registry, { inst, prop, key })
 	inst[prop] = THEMES[currentTheme][key]
 	return inst
 end
-
 local function applyTheme(name, instant)
 	if not THEMES[name] then return end
 	currentTheme = name
@@ -197,7 +194,6 @@ local function applyTheme(name, instant)
 		fn(instant)
 	end
 end
-
 local function label(props, colorKey)
 	props.BackgroundTransparency = 1
 	props.BorderSizePixel = 0
@@ -206,14 +202,12 @@ local function label(props, colorKey)
 	bind(l, "TextColor3", colorKey or "Text")
 	return l
 end
-
 local function addHover(btn, sc, hov, press)
 	btn.MouseEnter:Connect(function() tween(sc, 0.25, { Scale = hov }) end)
 	btn.MouseLeave:Connect(function() tween(sc, 0.25, { Scale = 1 }) end)
 	btn.MouseButton1Down:Connect(function() tween(sc, 0.1, { Scale = press }) end)
 	btn.MouseButton1Up:Connect(function() tween(sc, 0.2, { Scale = hov }) end)
 end
-
 ------------------------------------------------------------
 -- GUI + EFEKTLER
 ------------------------------------------------------------
@@ -232,18 +226,15 @@ do
 		gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	end
 end
-
 local blur = create("BlurEffect", { Name = "ReaperBlur", Size = 0, Parent = Lighting })
 local bloom = create("BloomEffect", {
 	Name = "ReaperBloom", Intensity = 0, Size = 28, Threshold = 0.9, Parent = Lighting,
 })
 tween(blur, 1, { Size = 14 })
 tween(bloom, 1, { Intensity = 0.5 })
-
 local vp = workspace.CurrentCamera.ViewportSize
 local W = math.min(760, vp.X - 30)
 local H = math.min(470, vp.Y - 30)
-
 local holder = create("Frame", {
 	Name = "Holder",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -253,7 +244,6 @@ local holder = create("Frame", {
 	Parent = gui,
 })
 local holderScale = create("UIScale", { Scale = 0.8, Parent = holder })
-
 -- Glow (bloom hissi veren yumuşak ışıma)
 bind(create("ImageLabel", {
 	Name = "Glow",
@@ -268,7 +258,6 @@ bind(create("ImageLabel", {
 	ZIndex = 0,
 	Parent = holder,
 }), "ImageColor3", "Accent")
-
 local window = bind(create("Frame", {
 	Name = "Window",
 	Size = UDim2.fromScale(1, 1),
@@ -284,13 +273,11 @@ create("UIGradient", {
 	Rotation = 60,
 	Parent = window,
 })
-
 ------------------------------------------------------------
--- TEMA EFEKTLERİ (kar, güneş, balkabağı, hilal vs.)
+-- TEMA EFEKTLERİ (galaxy, kar, güneş, balkabağı, hilal vs.)
 -- İçerik katmanlarının ARKASINDA çalışır, menüyü bozmaz.
 ------------------------------------------------------------
 local rgb = Color3.fromRGB
-
 local function grad(...)
 	local cols = { ... }
 	local kps = {}
@@ -299,19 +286,49 @@ local function grad(...)
 	end
 	return ColorSequence.new(kps)
 end
-
 --[[
 	Katman türleri (kind):
 	fall    = yukarıdan aşağı düşer (kar, yaprak)
 	rise    = aşağıdan yukarı çıkar (balon, kıvılcım, balkabağı)
 	twinkle = sabit durur, yanıp söner (yıldız)
 	fly     = soldan sağa / sağdan sola uçar (yarasa)
-	bob     = olduğu yerde sallanır (güneş, ay)
+	bob     = olduğu yerde sallanır (güneş, ay, nebula)
 	swing   = tavandan sarkan sallanan obje (fener)
 	wave    = alttaki dalgalar
+	shoot   = çapraz kayan yıldız
 	emoji = { "🎃" } verirsen emoji, vermezsen renkli yuvarlak olur.
 ]]
 local EFFECTS = {
+	Galaxy = {
+		overlay = grad(rgb(4, 0, 12), rgb(28, 6, 56), rgb(88, 18, 110), rgb(135, 32, 118)),
+		overlayAlpha = 0.85,
+		layers = {
+			-- Nebula bulutları (yumuşak mor ve pembe parlamalar)
+			{ kind = "bob", x = 0.2, y = 0.28, color = rgb(190, 65, 255), size = { 280, 280 },
+				alpha = 0.14, amp = 14, speed = 0.7, ph = 0, pulse = 1.2 },
+			{ kind = "bob", x = 0.8, y = 0.72, color = rgb(255, 75, 195), size = { 290, 290 },
+				alpha = 0.13, amp = 16, speed = 0.6, ph = 2.1, pulse = 1.5 },
+			{ kind = "bob", x = 0.62, y = 0.22, color = rgb(115, 60, 255), size = { 230, 230 },
+				alpha = 0.12, amp = 12, speed = 0.85, ph = 4.2, pulse = 1.1 },
+			-- Göz kırpan küçük yıldızlar
+			{ kind = "twinkle", count = 60,
+				colors = { rgb(255, 255, 255), rgb(255, 205, 240), rgb(210, 190, 255), rgb(185, 220, 255) },
+				size = { 1, 3 }, speed = { 1.2, 3.8 }, alpha = 0.95 },
+			-- Parlak yıldızlar
+			{ kind = "twinkle", count = 14,
+				colors = { rgb(255, 255, 255), rgb(255, 175, 235), rgb(205, 165, 255) },
+				size = { 4, 5 }, speed = { 1.4, 3.0 }, alpha = 1 },
+			-- Süzülen kozmik tozlar
+			{ kind = "rise", count = 22,
+				colors = { rgb(255, 130, 220), rgb(195, 125, 255), rgb(255, 255, 255) },
+				size = { 2, 4 }, speed = { 8, 18 }, sway = { 10, 26 }, swayspd = { 0.5, 1.3 },
+				flicker = 3, alpha = 0.75 },
+			-- Kayan yıldızlar
+			{ kind = "shoot", count = 3,
+				colors = { rgb(255, 255, 255), rgb(255, 185, 240), rgb(205, 180, 255) },
+				size = { 70, 120 }, speed = { 380, 540 }, alpha = 0.95 },
+		},
+	},
 	Sakura = {
 		layers = {
 			{ kind = "fall", count = 18, shape = "petal",
@@ -320,7 +337,6 @@ local EFFECTS = {
 				spin = { -60, 90 }, alpha = 0.85 },
 		},
 	},
-
 	Summer = {
 		overlay = grad(rgb(70, 190, 245), rgb(30, 160, 215), rgb(0, 105, 160)),
 		overlayAlpha = 0.6,
@@ -347,7 +363,6 @@ local EFFECTS = {
 				size = { 18, 26 }, speed = { 10, 20 }, sway = { 10, 22 }, swayspd = { 0.6, 1.2 }, alpha = 0.6 },
 		},
 	},
-
 	Winter = {
 		overlay = grad(rgb(25, 45, 95), rgb(60, 105, 170), rgb(120, 170, 225)),
 		overlayAlpha = 0.6,
@@ -363,7 +378,6 @@ local EFFECTS = {
 				speed = { 28, 55 }, sway = { 6, 16 }, swayspd = { 0.8, 1.8 }, alpha = 0.95 },
 		},
 	},
-
 	Halloween = {
 		overlay = grad(rgb(55, 12, 85), rgb(25, 12, 35), rgb(140, 50, 0)),
 		overlayAlpha = 0.75,
@@ -383,7 +397,6 @@ local EFFECTS = {
 				speed = { 45, 85 }, wob = { 2, 4 }, amp = { 10, 18 }, alpha = 0.9 },
 		},
 	},
-
 	Ramazan = {
 		overlay = grad(rgb(6, 24, 48), rgb(8, 60, 60), rgb(16, 110, 85)),
 		overlayAlpha = 0.75,
@@ -407,7 +420,6 @@ local EFFECTS = {
 		},
 	},
 }
-
 -- Katman kapsayıcıları (içerik: ZIndex 2, efektler: ZIndex 1 => efektler arkada kalır)
 local FX = create("Frame", {
 	Name = "FX",
@@ -427,32 +439,27 @@ local overlay = create("Frame", {
 })
 corner(overlay, 18)
 local overlayGrad = create("UIGradient", { Rotation = 90, Parent = overlay })
-
 local particles = {}
 local fxFade, fxTarget = 0, 0
 local overlayAlpha = 0
 local fxCurrent = nil
 local fxToken = 0
-
 local function val(x)
 	if type(x) == "table" then return x[1] + math.random() * (x[2] - x[1]) end
 	return x
 end
-
 local function applyAlpha(p, a)
 	a = math.clamp(a, 0, 1)
 	if p.label then p.label.TextTransparency = 1 - a end
 	if p.body then p.body.BackgroundTransparency = 1 - a * p.bodyMul end
 	if p.stroke then p.stroke.Transparency = 1 - a * 0.8 end
 end
-
 local function clearParticles()
 	for _, p in ipairs(particles) do
 		p.root:Destroy()
 	end
 	table.clear(particles)
 end
-
 local function buildLayer(def, z)
 	for _ = 1, def.count or 1 do
 		local size = val(def.size or { 4, 4 })
@@ -477,7 +484,6 @@ local function buildLayer(def, z)
 		p.y = def.y and def.y * H or math.random() * H
 		if def.yOff then p.y = H - def.yOff end
 		local color = (def.colors and def.colors[math.random(#def.colors)]) or def.color or Color3.new(1, 1, 1)
-
 		if def.kind == "swing" then
 			local L = def.len
 			local c = create("Frame", {
@@ -523,6 +529,30 @@ local function buildLayer(def, z)
 			})
 			corner(f, 40)
 			p.root, p.body = f, f
+		elseif def.kind == "shoot" then
+			local f = create("Frame", {
+				BackgroundColor3 = color,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(size, 2),
+				Position = UDim2.fromOffset(p.x, p.y),
+				Rotation = -25,
+				ZIndex = z,
+				Parent = FX,
+			})
+			corner(f)
+			create("UIGradient", {
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+				Parent = f,
+			})
+			p.delay = math.random() * 3.5
+			p.x = math.random(math.floor(W * 0.35), W + 80)
+			p.y = math.random(-30, math.floor(H * 0.45))
+			p.root, p.body = f, f
 		elseif def.emoji then
 			local l = create("TextLabel", {
 				BackgroundTransparency = 1,
@@ -564,12 +594,10 @@ local function buildLayer(def, z)
 		table.insert(particles, p)
 	end
 end
-
 local function stepParticle(p, dt, t)
 	local k = p.kind
 	local a = fxFade * p.alpha
 	local root = p.root
-
 	if k == "fall" or k == "rise" then
 		local dir = (k == "fall") and 1 or -1
 		p.y += dir * p.speed * dt
@@ -601,12 +629,26 @@ local function stepParticle(p, dt, t)
 			W / 2 + math.sin(t * p.speed + p.ph) * p.amp,
 			p.y + math.sin(t * p.speed * 1.7 + p.ph) * p.bob
 		)
+	elseif k == "shoot" then
+		if p.delay > 0 then
+			p.delay -= dt
+			a = 0
+		else
+			local rad = math.rad(25)
+			p.x -= math.cos(rad) * p.speed * dt
+			p.y += math.sin(rad) * p.speed * dt
+			root.Position = UDim2.fromOffset(p.x, p.y)
+			if p.x < -120 or p.y > H + 60 then
+				p.delay = 1.4 + math.random() * 4.0
+				p.x = math.random(math.floor(W * 0.35), W + 80)
+				p.y = math.random(-30, math.floor(H * 0.45))
+				a = 0
+			end
+		end
 	end
-
 	if p.pulse then a *= 0.75 + 0.25 * math.sin(t * p.pulse + p.ph) end
 	applyAlpha(p, a)
 end
-
 local fxConn = RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.1)
 	fxFade += (fxTarget - fxFade) * math.min(1, dt * 4)
@@ -616,7 +658,6 @@ local fxConn = RunService.Heartbeat:Connect(function(dt)
 		stepParticle(p, dt, t)
 	end
 end)
-
 local function setEffects(name, instant)
 	if fxCurrent == name then return end
 	fxCurrent = name
@@ -646,11 +687,9 @@ local function setEffects(name, instant)
 		fxTarget = 1
 	end)
 end
-
 table.insert(themeListeners, function(instant)
 	setEffects(currentTheme, instant)
 end)
-
 ------------------------------------------------------------
 -- Kapatma
 ------------------------------------------------------------
@@ -666,7 +705,6 @@ local function closeGui()
 	bloom:Destroy()
 	gui:Destroy()
 end
-
 -- Sürükleme
 local dragging, dragStart, startPos = false, nil, nil
 local function makeDraggable(obj)
@@ -694,7 +732,6 @@ local dragConn = UserInputService.InputChanged:Connect(function(input)
 end)
 makeDraggable(window)
 makeDraggable(FX)
-
 -- Avatar'ı önceden yükle
 local avatarImage = ""
 task.spawn(function()
@@ -705,7 +742,6 @@ task.spawn(function()
 	end)
 	if ok then avatarImage = img end
 end)
-
 ------------------------------------------------------------
 -- TEMA DAİRELERİ (hem intro'da hem menüde kullanılıyor)
 ------------------------------------------------------------
@@ -729,7 +765,6 @@ local function makeThemeCircles(parent, size, order)
 		PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4),
 		Parent = box,
 	})
-
 	local items = {}
 	for i, def in ipairs(CIRCLES) do
 		local btn = create("TextButton", {
@@ -761,7 +796,6 @@ local function makeThemeCircles(parent, size, order)
 		end)
 		items[i] = { name = def[1], stroke = stroke, scale = sc }
 	end
-
 	table.insert(themeListeners, function(instant)
 		local theme = THEMES[currentTheme]
 		for _, item in ipairs(items) do
@@ -773,12 +807,10 @@ local function makeThemeCircles(parent, size, order)
 			})
 		end
 	end)
-
 	return box, items
 end
-
 ------------------------------------------------------------
--- INTRO (Welcome To Reaper)
+-- INTRO (Welcome To Alien)
 ------------------------------------------------------------
 local intro = create("CanvasGroup", {
 	Name = "Intro",
@@ -791,7 +823,6 @@ local intro = create("CanvasGroup", {
 })
 local introScale = create("UIScale", { Scale = 1, Parent = intro })
 makeDraggable(intro)
-
 local titleRow = create("Frame", {
 	Name = "Title",
 	BackgroundTransparency = 1,
@@ -807,7 +838,6 @@ create("UIListLayout", {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Parent = titleRow,
 })
-
 local TITLE_FONT, TITLE_SIZE = Enum.Font.GothamBlack, 46
 local letters = {}
 for i = 1, #CONFIG.WelcomeText do
@@ -828,7 +858,6 @@ for i = 1, #CONFIG.WelcomeText do
 		Parent = slot,
 	}, "Text")
 end
-
 -- Harf harf giriş + hafif dalga animasyonu
 local t0 = os.clock()
 local waveConn = RunService.Heartbeat:Connect(function()
@@ -841,7 +870,6 @@ local waveConn = RunService.Heartbeat:Connect(function()
 		l.TextTransparency = 1 - e
 	end
 end)
-
 local line = bind(create("Frame", {
 	BorderSizePixel = 0,
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -850,7 +878,6 @@ local line = bind(create("Frame", {
 	Parent = intro,
 }), "BackgroundColor3", "Text")
 corner(line)
-
 local discordBtn = create("TextButton", {
 	Text = CONFIG.Discord,
 	AutoButtonColor = false,
@@ -873,12 +900,10 @@ discordBtn.MouseButton1Click:Connect(function()
 		end)
 	end
 end)
-
 local introCircles, introItems = makeThemeCircles(intro, 34, 0)
 introCircles.AnchorPoint = Vector2.new(0.5, 0.5)
 introCircles.Position = UDim2.fromScale(0.5, 0.73)
 for _, item in ipairs(introItems) do item.scale.Scale = 0 end
-
 ------------------------------------------------------------
 -- ANA MENÜ
 ------------------------------------------------------------
@@ -891,7 +916,6 @@ local menu = create("CanvasGroup", {
 	ZIndex = 2,
 	Parent = window,
 })
-
 -- Topbar
 local topbar = create("Frame", {
 	BackgroundTransparency = 1,
@@ -899,7 +923,6 @@ local topbar = create("Frame", {
 	Parent = menu,
 })
 makeDraggable(topbar)
-
 local left = create("Frame", {
 	BackgroundTransparency = 1,
 	AutomaticSize = Enum.AutomaticSize.X,
@@ -914,7 +937,6 @@ create("UIListLayout", {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Parent = left,
 })
-
 local logo = label({
 	Text = CONFIG.Name,
 	Font = Enum.Font.GothamBlack,
@@ -941,9 +963,7 @@ TweenService:Create(
 	TweenInfo.new(2.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false, 1.2),
 	{ Offset = Vector2.new(1, 0) }
 ):Play()
-
 makeThemeCircles(left, 20, 2)
-
 -- Sağ üst: isim + avatar
 local right = create("Frame", {
 	BackgroundTransparency = 1,
@@ -961,7 +981,6 @@ create("UIListLayout", {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Parent = right,
 })
-
 local nameBox = create("Frame", {
 	BackgroundTransparency = 1,
 	AutomaticSize = Enum.AutomaticSize.X,
@@ -995,7 +1014,6 @@ label({
 	LayoutOrder = 2,
 	Parent = nameBox,
 }, "SubText")
-
 local avatar = bind(create("ImageLabel", {
 	BorderSizePixel = 0,
 	Size = UDim2.fromOffset(44, 44),
@@ -1010,7 +1028,6 @@ task.spawn(function()
 	while avatarImage == "" and tries < 50 do task.wait(0.1) tries += 1 end
 	if avatar.Parent then avatar.Image = avatarImage end
 end)
-
 -- Kapat butonu
 local closeBtn = bind(create("TextButton", {
 	Text = "×",
@@ -1035,7 +1052,6 @@ closeBtn.MouseLeave:Connect(function()
 	tween(closeBtn, 0.2, { BackgroundColor3 = th.Surface, TextColor3 = th.SurfaceText })
 end)
 closeBtn.MouseButton1Click:Connect(closeGui)
-
 -- Çizgi
 bind(create("Frame", {
 	BorderSizePixel = 0,
@@ -1043,7 +1059,6 @@ bind(create("Frame", {
 	Size = UDim2.new(1, -48, 0, 1),
 	Parent = menu,
 }), "BackgroundColor3", "Stroke")
-
 -- İçerik: oyun kartları
 local content = create("Frame", {
 	BackgroundTransparency = 1,
@@ -1059,7 +1074,6 @@ label({
 	Size = UDim2.new(1, 0, 0, 18),
 	Parent = content,
 }, "SubText")
-
 local scroll = create("ScrollingFrame", {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
@@ -1081,12 +1095,10 @@ create("UIGridLayout", {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Parent = scroll,
 })
-
 -- Alt kısım (seçili oyun + Load butonu)
 local selected = nil
 local loading = false
 local firstSelect = true
-
 local info = create("CanvasGroup", {
 	BackgroundTransparency = 1,
 	AnchorPoint = Vector2.new(0, 1),
@@ -1114,7 +1126,6 @@ local selStatus = label({
 	Size = UDim2.new(1, 0, 0, 20),
 	Parent = info,
 }, "SubText")
-
 local loadBtn = bind(create("TextButton", {
 	Text = "Load",
 	Font = Enum.Font.GothamBlack,
@@ -1135,7 +1146,6 @@ create("UIGradient", {
 })
 local loadScale = create("UIScale", { Scale = 1, Parent = loadBtn })
 addHover(loadBtn, loadScale, 1.06, 0.95)
-
 local function setStatus(text, kind)
 	selStatus.Text = text
 	local col = THEMES[currentTheme].SubText
@@ -1143,7 +1153,6 @@ local function setStatus(text, kind)
 	elseif kind == "ok" then col = Color3.fromRGB(80, 215, 125) end
 	tween(selStatus, 0.3, { TextColor3 = col })
 end
-
 -- Kartlar
 local cards = {}
 local function refreshCards(instant)
@@ -1157,14 +1166,12 @@ local function refreshCards(instant)
 	end
 end
 table.insert(themeListeners, refreshCards)
-
 local function selectGame(g)
 	if loading then return end
 	selected = g
 	refreshCards()
 	selName.Text = g.Name
 	setStatus("Ready to load")
-
 	if firstSelect then
 		firstSelect = false
 		tween(info, 0.5, { GroupTransparency = 0 })
@@ -1176,7 +1183,6 @@ local function selectGame(g)
 		end)
 	end
 end
-
 for i, g in ipairs(GAMES) do
 	local card = bind(create("TextButton", {
 		Text = "",
@@ -1193,7 +1199,6 @@ for i, g in ipairs(GAMES) do
 		Parent = card,
 	})
 	local sc = create("UIScale", { Scale = 0, Parent = card })
-
 	local iconBox = bind(create("Frame", {
 		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(16, 16),
@@ -1218,7 +1223,6 @@ for i, g in ipairs(GAMES) do
 			Parent = iconBox,
 		}, "AccentText")
 	end
-
 	label({
 		Text = g.Name,
 		Font = Enum.Font.GothamBold,
@@ -1239,19 +1243,16 @@ for i, g in ipairs(GAMES) do
 		Size = UDim2.new(1, -32, 0, 16),
 		Parent = card,
 	}, "SubText")
-
 	addHover(card, sc, 1.04, 0.97)
 	card.MouseButton1Click:Connect(function() selectGame(g) end)
 	cards[i] = { button = card, stroke = stroke, scale = sc, game = g }
 end
-
 ------------------------------------------------------------
 -- LOAD MANTIĞI
 ------------------------------------------------------------
 local function runLoad()
 	if loading or not selected then return end
 	local url = selected.Url
-
 	if type(url) ~= "string" or not url:match("^https?://") then
 		setStatus("Under Development", "error")
 		task.spawn(function()
@@ -1260,7 +1261,6 @@ local function runLoad()
 		end)
 		return
 	end
-
 	loading = true
 	setStatus("Loading...")
 	task.spawn(function()
@@ -1271,7 +1271,6 @@ local function runLoad()
 			task.wait(0.35)
 		end
 	end)
-
 	task.spawn(function()
 		local fn
 		local ok, err = pcall(function()
@@ -1280,10 +1279,8 @@ local function runLoad()
 			assert(compiled, cerr)
 			fn = compiled
 		end)
-
 		loading = false
 		task.wait(0.05)
-
 		if ok and fn then
 			loadBtn.Text = "Loaded!"
 			setStatus(selected.Name .. " loaded successfully", "ok")
@@ -1307,7 +1304,6 @@ local function runLoad()
 	end)
 end
 loadBtn.MouseButton1Click:Connect(runLoad)
-
 ------------------------------------------------------------
 -- AKIŞ: Intro -> Menü
 ------------------------------------------------------------
@@ -1316,9 +1312,7 @@ gui.Destroying:Connect(function()
 	dragConn:Disconnect()
 	fxConn:Disconnect()
 end)
-
 applyTheme(CONFIG.DefaultTheme, true)
-
 local function showMenu()
 	menu.Visible = true
 	topbar.Position = UDim2.fromOffset(0, -24)
@@ -1330,10 +1324,8 @@ local function showMenu()
 		end)
 	end
 end
-
 task.spawn(function()
 	tween(holderScale, 0.8, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-
 	task.wait(1.2)
 	tween(line, 0.8, { Size = UDim2.fromOffset(130, 3) })
 	tween(discordBtn, 0.8, { TextTransparency = 0.1 })
@@ -1342,17 +1334,14 @@ task.spawn(function()
 			tween(item.scale, 0.6, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 		end)
 	end
-
 	-- Welcome ekranı toplam 5 sn kalsın
 	task.wait(math.max(0, CONFIG.WelcomeDuration - (os.clock() - t0)))
 	if closing then return end
-
 	-- Çıkış animasyonu
 	tween(intro, 0.7, { GroupTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 	tween(introScale, 0.7, { Scale = 1.15 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 	task.wait(0.75)
 	intro.Visible = false
 	waveConn:Disconnect()
-
 	showMenu()
 end)
