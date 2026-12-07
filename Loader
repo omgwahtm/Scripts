@@ -1,0 +1,1358 @@
+--[[
+	Shark
+	- 
+	-  tema: Sakura / Black / White / Summer / Winter / Halloween / Ramazan
+	  
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TextService = game:GetService("TextService")
+local Lighting = game:GetService("Lighting")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+
+------------------------------------------------------------
+-- AYARLAR
+------------------------------------------------------------
+local CONFIG = {
+	Name = "Shark",
+	Discord = "discord.gg/sutwEhZcrC",
+	WelcomeText = "Welcome To Shark",
+	WelcomeDuration = 5,       -- Welcome kaç saniye kalsın
+	DefaultTheme = "Winter",    -- Sakura / Black / White / Summer / Winter / Halloween / Ramazan
+	CloseAfterLoad = true,     -- Load başarılı olunca menü kapansın mı
+}
+
+------------------------------------------------------------
+-- OYUNLAR (BURAYA EKLE)
+-- Yeni oyun eklemek için bir satırı kopyalayıp yapıştır.
+-- Name = Oyun ismi
+-- Icon = "rbxassetid://123456" (boş bırakırsan ismin baş harfi görünür)
+-- Desc = Kartın altında yazan küçük yazı (isteğe bağlı)
+-- Url  = loadstring linki
+------------------------------------------------------------
+local GAMES = {
+	{ Name = "Steal a Brainrot", Icon = "rbxassetid://95481166084870", Desc = "Latest Update 2.12.2026", Url = "https://raw.githubusercontent.com/omgwahtm/1/refs/heads/main/steal%20a%20brainrot?token=GHSAT0AAAAAAETGJXRN6LC2PQJ4XCWJWWDQ2YUL2JA" },
+	{ Name = "Murder Mystery 2", Icon = "rbxassetid://95481166084870", Desc = "6.12.2026", Url = "https://raw.githubusercontent.com/misawww1337-sudo/ReaperFatal/refs/heads/main/mm2" },
+	{ Name = "99 Night In The Forest", Icon = "1", Desc = "Under development", Url = "" },
+}
+
+------------------------------------------------------------
+-- TEMALAR
+------------------------------------------------------------
+local THEMES = {
+	Sakura = {
+		Background = Color3.fromRGB(255, 192, 214),
+		Surface = Color3.fromRGB(255, 242, 247),
+		Accent = Color3.fromRGB(238, 70, 135),
+		AccentText = Color3.fromRGB(255, 255, 255),
+		Text = Color3.fromRGB(255, 255, 255),
+		SurfaceText = Color3.fromRGB(150, 40, 90),
+		SubText = Color3.fromRGB(255, 240, 246),
+		Stroke = Color3.fromRGB(255, 215, 230),
+	},
+	Black = {
+		Background = Color3.fromRGB(11, 11, 14),
+		Surface = Color3.fromRGB(22, 22, 27),
+		Accent = Color3.fromRGB(255, 255, 255),
+		AccentText = Color3.fromRGB(10, 10, 10),
+		Text = Color3.fromRGB(255, 255, 255),
+		SurfaceText = Color3.fromRGB(255, 255, 255),
+		SubText = Color3.fromRGB(150, 150, 162),
+		Stroke = Color3.fromRGB(45, 45, 54),
+	},
+	White = {
+		Background = Color3.fromRGB(246, 246, 250),
+		Surface = Color3.fromRGB(255, 255, 255),
+		Accent = Color3.fromRGB(14, 14, 16),
+		AccentText = Color3.fromRGB(255, 255, 255),
+		Text = Color3.fromRGB(14, 14, 16),
+		SurfaceText = Color3.fromRGB(14, 14, 16),
+		SubText = Color3.fromRGB(110, 110, 122),
+		Stroke = Color3.fromRGB(222, 222, 230),
+	},
+	-- Güneş, deniz, yaz
+	Summer = {
+		Background = Color3.fromRGB(40, 165, 215),
+		Surface = Color3.fromRGB(255, 249, 232),
+		Accent = Color3.fromRGB(255, 160, 0),
+		AccentText = Color3.fromRGB(255, 255, 255),
+		Text = Color3.fromRGB(255, 255, 255),
+		SurfaceText = Color3.fromRGB(0, 90, 120),
+		SubText = Color3.fromRGB(225, 248, 255),
+		Stroke = Color3.fromRGB(140, 220, 245),
+	},
+	-- Kış, kar taneleri
+	Winter = {
+		Background = Color3.fromRGB(22, 38, 70),
+		Surface = Color3.fromRGB(34, 56, 98),
+		Accent = Color3.fromRGB(160, 220, 255),
+		AccentText = Color3.fromRGB(10, 25, 50),
+		Text = Color3.fromRGB(255, 255, 255),
+		SurfaceText = Color3.fromRGB(240, 248, 255),
+		SubText = Color3.fromRGB(170, 200, 232),
+		Stroke = Color3.fromRGB(70, 105, 160),
+	},
+	-- Cadılar Bayramı, balkabağı
+	Halloween = {
+		Background = Color3.fromRGB(22, 12, 30),
+		Surface = Color3.fromRGB(42, 24, 54),
+		Accent = Color3.fromRGB(255, 125, 0),
+		AccentText = Color3.fromRGB(22, 10, 28),
+		Text = Color3.fromRGB(255, 150, 40),
+		SurfaceText = Color3.fromRGB(255, 205, 150),
+		SubText = Color3.fromRGB(175, 145, 195),
+		Stroke = Color3.fromRGB(90, 48, 115),
+	},
+	-- Ramazan Bayramı, hilal
+	Ramazan = {
+		Background = Color3.fromRGB(8, 46, 44),
+		Surface = Color3.fromRGB(14, 70, 62),
+		Accent = Color3.fromRGB(242, 194, 66),
+		AccentText = Color3.fromRGB(10, 40, 36),
+		Text = Color3.fromRGB(255, 232, 160),
+		SurfaceText = Color3.fromRGB(255, 242, 205),
+		SubText = Color3.fromRGB(150, 205, 188),
+		Stroke = Color3.fromRGB(32, 105, 90),
+	},
+}
+
+-- { Tema adı, Renk1, (isteğe bağlı) Renk2 }  -> 2 renk varsa gradyanlı daire olur
+local CIRCLES = {
+	{ "Sakura", Color3.fromRGB(255, 120, 170) },
+	{ "Black", Color3.fromRGB(8, 8, 8) },
+	{ "White", Color3.fromRGB(255, 255, 255) },
+	{ "Summer", Color3.fromRGB(255, 200, 0), Color3.fromRGB(0, 185, 230) },
+	{ "Winter", Color3.fromRGB(235, 248, 255), Color3.fromRGB(90, 160, 230) },
+	{ "Halloween", Color3.fromRGB(255, 125, 0), Color3.fromRGB(95, 30, 140) },
+	{ "Ramazan", Color3.fromRGB(245, 195, 65), Color3.fromRGB(10, 110, 90) },
+}
+
+------------------------------------------------------------
+-- YARDIMCI FONKSİYONLAR
+------------------------------------------------------------
+-- Eski kopyayı temizle
+pcall(function()
+	for _, p in ipairs({ CoreGui, LocalPlayer:WaitForChild("PlayerGui") }) do
+		local old = p:FindFirstChild("ReaperLoader")
+		if old then old:Destroy() end
+	end
+	for _, n in ipairs({ "ReaperBlur", "ReaperBloom" }) do
+		local e = Lighting:FindFirstChild(n)
+		if e then e:Destroy() end
+	end
+end)
+
+local function create(class, props)
+	local inst = Instance.new(class)
+	local parent = props.Parent
+	for k, v in pairs(props) do
+		if k ~= "Parent" then inst[k] = v end
+	end
+	inst.Parent = parent
+	return inst
+end
+
+local function tween(inst, time, props, style, dir)
+	local t = TweenService:Create(
+		inst,
+		TweenInfo.new(time, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out),
+		props
+	)
+	t:Play()
+	return t
+end
+
+local function corner(inst, px)
+	return create("UICorner", { CornerRadius = px and UDim.new(0, px) or UDim.new(1, 0), Parent = inst })
+end
+
+-- Tema sistemi
+local currentTheme = CONFIG.DefaultTheme
+local registry = {}
+local themeListeners = {}
+
+local function bind(inst, prop, key)
+	table.insert(registry, { inst, prop, key })
+	inst[prop] = THEMES[currentTheme][key]
+	return inst
+end
+
+local function applyTheme(name, instant)
+	if not THEMES[name] then return end
+	currentTheme = name
+	local theme = THEMES[name]
+	local info = TweenInfo.new(instant and 0 or 0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	for _, r in ipairs(registry) do
+		local inst, prop, key = r[1], r[2], r[3]
+		if inst.Parent then
+			TweenService:Create(inst, info, { [prop] = theme[key] }):Play()
+		end
+	end
+	for _, fn in ipairs(themeListeners) do
+		fn(instant)
+	end
+end
+
+local function label(props, colorKey)
+	props.BackgroundTransparency = 1
+	props.BorderSizePixel = 0
+	props.Font = props.Font or Enum.Font.GothamMedium
+	local l = create("TextLabel", props)
+	bind(l, "TextColor3", colorKey or "Text")
+	return l
+end
+
+local function addHover(btn, sc, hov, press)
+	btn.MouseEnter:Connect(function() tween(sc, 0.25, { Scale = hov }) end)
+	btn.MouseLeave:Connect(function() tween(sc, 0.25, { Scale = 1 }) end)
+	btn.MouseButton1Down:Connect(function() tween(sc, 0.1, { Scale = press }) end)
+	btn.MouseButton1Up:Connect(function() tween(sc, 0.2, { Scale = hov }) end)
+end
+
+------------------------------------------------------------
+-- GUI + EFEKTLER
+------------------------------------------------------------
+local gui = create("ScreenGui", {
+	Name = "ReaperLoader",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 1000,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+})
+do
+	local ok = pcall(function()
+		gui.Parent = (gethui and gethui()) or CoreGui
+	end)
+	if not ok or not gui.Parent then
+		gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	end
+end
+
+local blur = create("BlurEffect", { Name = "ReaperBlur", Size = 0, Parent = Lighting })
+local bloom = create("BloomEffect", {
+	Name = "ReaperBloom", Intensity = 0, Size = 28, Threshold = 0.9, Parent = Lighting,
+})
+tween(blur, 1, { Size = 14 })
+tween(bloom, 1, { Intensity = 0.5 })
+
+local vp = workspace.CurrentCamera.ViewportSize
+local W = math.min(760, vp.X - 30)
+local H = math.min(470, vp.Y - 30)
+
+local holder = create("Frame", {
+	Name = "Holder",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(W, H),
+	BackgroundTransparency = 1,
+	Parent = gui,
+})
+local holderScale = create("UIScale", { Scale = 0.8, Parent = holder })
+
+-- Glow (bloom hissi veren yumuşak ışıma)
+bind(create("ImageLabel", {
+	Name = "Glow",
+	BackgroundTransparency = 1,
+	Image = "rbxassetid://5028857084",
+	ScaleType = Enum.ScaleType.Slice,
+	SliceCenter = Rect.new(24, 24, 276, 276),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.new(1, 70, 1, 70),
+	ImageTransparency = 0.75,
+	ZIndex = 0,
+	Parent = holder,
+}), "ImageColor3", "Accent")
+
+local window = bind(create("Frame", {
+	Name = "Window",
+	Size = UDim2.fromScale(1, 1),
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
+	ZIndex = 1,
+	Parent = holder,
+}), "BackgroundColor3", "Background")
+corner(window, 18)
+bind(create("UIStroke", { Thickness = 1.5, Parent = window }), "Color", "Stroke")
+create("UIGradient", {
+	Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 215)),
+	Rotation = 60,
+	Parent = window,
+})
+
+------------------------------------------------------------
+-- TEMA EFEKTLERİ (kar, güneş, balkabağı, hilal vs.)
+-- İçerik katmanlarının ARKASINDA çalışır, menüyü bozmaz.
+------------------------------------------------------------
+local rgb = Color3.fromRGB
+
+local function grad(...)
+	local cols = { ... }
+	local kps = {}
+	for i, c in ipairs(cols) do
+		table.insert(kps, ColorSequenceKeypoint.new((i - 1) / (#cols - 1), c))
+	end
+	return ColorSequence.new(kps)
+end
+
+--[[
+	Katman türleri (kind):
+	fall    = yukarıdan aşağı düşer (kar, yaprak)
+	rise    = aşağıdan yukarı çıkar (balon, kıvılcım, balkabağı)
+	twinkle = sabit durur, yanıp söner (yıldız)
+	fly     = soldan sağa / sağdan sola uçar (yarasa)
+	bob     = olduğu yerde sallanır (güneş, ay)
+	swing   = tavandan sarkan sallanan obje (fener)
+	wave    = alttaki dalgalar
+	emoji = { "🎃" } verirsen emoji, vermezsen renkli yuvarlak olur.
+]]
+local EFFECTS = {
+	Sakura = {
+		layers = {
+			{ kind = "fall", count = 18, shape = "petal",
+				colors = { rgb(255, 255, 255), rgb(255, 175, 205), rgb(255, 140, 185) },
+				size = { 7, 13 }, speed = { 22, 42 }, sway = { 14, 34 }, swayspd = { 0.8, 1.6 },
+				spin = { -60, 90 }, alpha = 0.85 },
+		},
+	},
+
+	Summer = {
+		overlay = grad(rgb(70, 190, 245), rgb(30, 160, 215), rgb(0, 105, 160)),
+		overlayAlpha = 0.6,
+		layers = {
+			-- Güneş (sağ üst köşe)
+			{ kind = "bob", x = 0.97, y = 0.05, color = rgb(255, 240, 160), size = { 270, 270 },
+				alpha = 0.13, amp = 2, speed = 1, ph = 0, pulse = 1.4 },
+			{ kind = "bob", x = 0.97, y = 0.05, color = rgb(255, 228, 110), size = { 180, 180 },
+				alpha = 0.26, amp = 2, speed = 1, ph = 0, pulse = 1.8 },
+			{ kind = "bob", x = 0.97, y = 0.05, color = rgb(255, 212, 60), size = { 84, 84 },
+				alpha = 0.95, amp = 2, speed = 1, ph = 0, pulse = 2.2 },
+			-- Dalgalar
+			{ kind = "wave", yOff = 40, h = 90, color = rgb(255, 255, 255), alpha = 0.22,
+				amp = 45, speed = 0.7, bob = 5 },
+			{ kind = "wave", yOff = 30, h = 90, color = rgb(120, 235, 255), alpha = 0.28,
+				amp = 55, speed = 0.9, bob = 5 },
+			{ kind = "wave", yOff = 18, h = 90, color = rgb(0, 175, 215), alpha = 0.35,
+				amp = 40, speed = 0.6, bob = 4 },
+			-- Baloncuklar
+			{ kind = "rise", count = 12, color = rgb(255, 255, 255), stroke = true, bodyMul = 0.15,
+				size = { 6, 16 }, speed = { 18, 40 }, sway = { 6, 16 }, swayspd = { 1, 2 }, alpha = 0.8 },
+			-- Yaz objeleri
+			{ kind = "rise", count = 5, emoji = { "🌺", "🐚", "🍉", "🍦" },
+				size = { 18, 26 }, speed = { 10, 20 }, sway = { 10, 22 }, swayspd = { 0.6, 1.2 }, alpha = 0.6 },
+		},
+	},
+
+	Winter = {
+		overlay = grad(rgb(25, 45, 95), rgb(60, 105, 170), rgb(120, 170, 225)),
+		overlayAlpha = 0.6,
+		layers = {
+			-- Parıltılar
+			{ kind = "twinkle", count = 10, color = rgb(255, 255, 255), size = { 2, 3 },
+				speed = { 1.5, 3.5 }, alpha = 0.8 },
+			-- Büyük yavaş kar taneleri
+			{ kind = "fall", count = 12, color = rgb(255, 255, 255), size = { 6, 10 },
+				speed = { 14, 28 }, sway = { 10, 26 }, swayspd = { 0.5, 1.1 }, alpha = 0.5 },
+			-- Küçük hızlı kar taneleri
+			{ kind = "fall", count = 36, color = rgb(255, 255, 255), size = { 2, 4 },
+				speed = { 28, 55 }, sway = { 6, 16 }, swayspd = { 0.8, 1.8 }, alpha = 0.95 },
+		},
+	},
+
+	Halloween = {
+		overlay = grad(rgb(55, 12, 85), rgb(25, 12, 35), rgb(140, 50, 0)),
+		overlayAlpha = 0.75,
+		layers = {
+			-- Kıvılcımlar
+			{ kind = "rise", count = 20, colors = { rgb(255, 140, 20), rgb(255, 200, 60) },
+				size = { 2, 4 }, speed = { 16, 34 }, sway = { 6, 14 }, swayspd = { 1, 2 },
+				flicker = 6, alpha = 0.9 },
+			-- Hayaletler
+			{ kind = "rise", count = 2, emoji = { "👻" }, size = { 26, 32 },
+				speed = { 8, 14 }, sway = { 20, 30 }, swayspd = { 0.5, 0.9 }, alpha = 0.5 },
+			-- Balkabakları
+			{ kind = "rise", count = 5, emoji = { "🎃" }, size = { 22, 32 },
+				speed = { 12, 22 }, sway = { 12, 24 }, swayspd = { 0.5, 1 }, alpha = 0.85 },
+			-- Yarasalar
+			{ kind = "fly", count = 4, emoji = { "🦇" }, size = { 20, 28 },
+				speed = { 45, 85 }, wob = { 2, 4 }, amp = { 10, 18 }, alpha = 0.9 },
+		},
+	},
+
+	Ramazan = {
+		overlay = grad(rgb(6, 24, 48), rgb(8, 60, 60), rgb(16, 110, 85)),
+		overlayAlpha = 0.75,
+		layers = {
+			-- Yıldızlar
+			{ kind = "twinkle", count = 28, colors = { rgb(255, 225, 130), rgb(255, 255, 255), rgb(255, 240, 190) },
+				size = { 2, 4 }, speed = { 1.2, 3.2 }, alpha = 0.9 },
+			-- Altın kıvılcımlar
+			{ kind = "rise", count = 14, color = rgb(255, 215, 90), size = { 2, 3 },
+				speed = { 8, 18 }, sway = { 6, 12 }, swayspd = { 0.8, 1.6 }, flicker = 4, alpha = 0.8 },
+			-- Hilal + ışıması
+			{ kind = "bob", x = 0.6, y = 0.075, color = rgb(255, 225, 120), size = { 70, 70 },
+				alpha = 0.22, amp = 3, speed = 1.2, ph = 0, pulse = 1.8 },
+			{ kind = "bob", x = 0.6, y = 0.075, emoji = { "🌙" }, size = { 34, 34 },
+				alpha = 1, amp = 3, speed = 1.2, ph = 0, tilt = 6 },
+			-- Fenerler
+			{ kind = "swing", x = 0.52, len = 14, emoji = { "🏮" }, size = 24, color = rgb(255, 220, 120),
+				alpha = 1, amp = 7, speed = 1.5 },
+			{ kind = "swing", x = 0.69, len = 24, emoji = { "🏮" }, size = 24, color = rgb(255, 220, 120),
+				alpha = 1, amp = 7, speed = 1.2 },
+		},
+	},
+}
+
+-- Katman kapsayıcıları (içerik: ZIndex 2, efektler: ZIndex 1 => efektler arkada kalır)
+local FX = create("Frame", {
+	Name = "FX",
+	BackgroundTransparency = 1,
+	Size = UDim2.fromScale(1, 1),
+	ClipsDescendants = true,
+	ZIndex = 1,
+	Parent = window,
+})
+local overlay = create("Frame", {
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Size = UDim2.fromScale(1, 1),
+	ZIndex = 1,
+	Parent = FX,
+})
+corner(overlay, 18)
+local overlayGrad = create("UIGradient", { Rotation = 90, Parent = overlay })
+
+local particles = {}
+local fxFade, fxTarget = 0, 0
+local overlayAlpha = 0
+local fxCurrent = nil
+local fxToken = 0
+
+local function val(x)
+	if type(x) == "table" then return x[1] + math.random() * (x[2] - x[1]) end
+	return x
+end
+
+local function applyAlpha(p, a)
+	a = math.clamp(a, 0, 1)
+	if p.label then p.label.TextTransparency = 1 - a end
+	if p.body then p.body.BackgroundTransparency = 1 - a * p.bodyMul end
+	if p.stroke then p.stroke.Transparency = 1 - a * 0.8 end
+end
+
+local function clearParticles()
+	for _, p in ipairs(particles) do
+		p.root:Destroy()
+	end
+	table.clear(particles)
+end
+
+local function buildLayer(def, z)
+	for _ = 1, def.count or 1 do
+		local size = val(def.size or { 4, 4 })
+		local p = {
+			kind = def.kind,
+			alpha = def.alpha or 1,
+			ph = def.ph or math.random() * 6.283,
+			speed = val(def.speed or 0),
+			sway = val(def.sway or 0),
+			swayspd = val(def.swayspd or 1),
+			amp = val(def.amp or 0),
+			tilt = def.tilt or 0,
+			spin = def.spin and val(def.spin) or nil,
+			flicker = def.flicker,
+			pulse = def.pulse,
+			wob = val(def.wob or 1),
+			bob = def.bob or 0,
+			bodyMul = def.bodyMul or 1,
+			dir = def.dir or (math.random() < 0.5 and 1 or -1),
+		}
+		p.x = def.x and def.x * W or math.random() * W
+		p.y = def.y and def.y * H or math.random() * H
+		if def.yOff then p.y = H - def.yOff end
+		local color = (def.colors and def.colors[math.random(#def.colors)]) or def.color or Color3.new(1, 1, 1)
+
+		if def.kind == "swing" then
+			local L = def.len
+			local c = create("Frame", {
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(48, 2 * (L + size + 10)),
+				Position = UDim2.fromOffset(p.x, 0),
+				ZIndex = z,
+				Parent = FX,
+			})
+			local s = create("Frame", {
+				BorderSizePixel = 0,
+				BackgroundColor3 = color,
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(1, L),
+				Parent = c,
+			})
+			local l = create("TextLabel", {
+				BackgroundTransparency = 1,
+				Text = def.emoji[math.random(#def.emoji)],
+				Font = Enum.Font.Gotham,
+				TextSize = size,
+				TextTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0.5, L),
+				Size = UDim2.fromOffset(48, size + 8),
+				Parent = c,
+			})
+			p.root, p.body, p.label = c, s, l
+		elseif def.kind == "wave" then
+			local f = create("Frame", {
+				BackgroundColor3 = color,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Size = UDim2.fromOffset(W * 1.5, def.h or 80),
+				Position = UDim2.fromOffset(W / 2, p.y),
+				ZIndex = z,
+				Parent = FX,
+			})
+			corner(f, 40)
+			p.root, p.body = f, f
+		elseif def.emoji then
+			local l = create("TextLabel", {
+				BackgroundTransparency = 1,
+				Text = def.emoji[math.random(#def.emoji)],
+				Font = Enum.Font.Gotham,
+				TextSize = size,
+				TextTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(size * 1.5, size * 1.5),
+				Position = UDim2.fromOffset(p.x, p.y),
+				ZIndex = z,
+				Parent = FX,
+			})
+			p.root, p.label = l, l
+		else
+			local w = size
+			local h = (def.shape == "petal") and size * 0.6 or size
+			local f = create("Frame", {
+				BackgroundColor3 = color,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(w, h),
+				Position = UDim2.fromOffset(p.x, p.y),
+				ZIndex = z,
+				Parent = FX,
+			})
+			corner(f)
+			if def.stroke then
+				p.stroke = create("UIStroke", {
+					Color = Color3.new(1, 1, 1),
+					Thickness = 1.2,
+					Transparency = 1,
+					Parent = f,
+				})
+			end
+			p.root, p.body = f, f
+		end
+		table.insert(particles, p)
+	end
+end
+
+local function stepParticle(p, dt, t)
+	local k = p.kind
+	local a = fxFade * p.alpha
+	local root = p.root
+
+	if k == "fall" or k == "rise" then
+		local dir = (k == "fall") and 1 or -1
+		p.y += dir * p.speed * dt
+		p.ph += dt * p.swayspd
+		if (dir == 1 and p.y > H + 24) or (dir == -1 and p.y < -24) then
+			p.y = (dir == 1) and -24 or (H + 24)
+			p.x = math.random() * W
+		end
+		root.Position = UDim2.fromOffset(p.x + math.sin(p.ph) * p.sway, p.y)
+		if p.spin then root.Rotation = (root.Rotation + p.spin * dt) % 360 end
+		if p.flicker then a *= 0.6 + 0.4 * math.sin(t * p.flicker + p.ph) end
+	elseif k == "twinkle" then
+		a *= 0.15 + 0.85 * (0.5 + 0.5 * math.sin(t * p.speed + p.ph))
+	elseif k == "fly" then
+		p.x += p.dir * p.speed * dt
+		if (p.dir == 1 and p.x > W + 40) or (p.dir == -1 and p.x < -40) then
+			p.x = (p.dir == 1) and -40 or (W + 40)
+			p.y = H * 0.05 + math.random() * H * 0.8
+		end
+		root.Position = UDim2.fromOffset(p.x, p.y + math.sin(t * p.wob + p.ph) * p.amp)
+		root.Rotation = math.sin(t * p.wob * 2 + p.ph) * 10
+	elseif k == "bob" then
+		root.Position = UDim2.fromOffset(p.x, p.y + math.sin(t * p.speed + p.ph) * p.amp)
+		if p.tilt ~= 0 then root.Rotation = math.sin(t * p.speed * 0.7 + p.ph) * p.tilt end
+	elseif k == "swing" then
+		root.Rotation = math.sin(t * p.speed + p.ph) * p.amp
+	elseif k == "wave" then
+		root.Position = UDim2.fromOffset(
+			W / 2 + math.sin(t * p.speed + p.ph) * p.amp,
+			p.y + math.sin(t * p.speed * 1.7 + p.ph) * p.bob
+		)
+	end
+
+	if p.pulse then a *= 0.75 + 0.25 * math.sin(t * p.pulse + p.ph) end
+	applyAlpha(p, a)
+end
+
+local fxConn = RunService.Heartbeat:Connect(function(dt)
+	dt = math.min(dt, 0.1)
+	fxFade += (fxTarget - fxFade) * math.min(1, dt * 4)
+	overlay.BackgroundTransparency = 1 - fxFade * overlayAlpha
+	local t = os.clock()
+	for _, p in ipairs(particles) do
+		stepParticle(p, dt, t)
+	end
+end)
+
+local function setEffects(name, instant)
+	if fxCurrent == name then return end
+	fxCurrent = name
+	fxToken += 1
+	local token = fxToken
+	task.spawn(function()
+		fxTarget = 0
+		if instant then
+			fxFade = 0
+		else
+			-- önce eski efekt yavaşça kaybolur
+			while fxFade > 0.04 and fxToken == token do task.wait() end
+			if fxToken ~= token then return end
+		end
+		clearParticles()
+		overlayAlpha = 0
+		local def = EFFECTS[name]
+		if def then
+			if def.overlay then
+				overlayGrad.Color = def.overlay
+				overlayAlpha = def.overlayAlpha or 0.5
+			end
+			for i, layer in ipairs(def.layers or {}) do
+				buildLayer(layer, i + 1)
+			end
+		end
+		fxTarget = 1
+	end)
+end
+
+table.insert(themeListeners, function(instant)
+	setEffects(currentTheme, instant)
+end)
+
+------------------------------------------------------------
+-- Kapatma
+------------------------------------------------------------
+local closing = false
+local function closeGui()
+	if closing then return end
+	closing = true
+	tween(blur, 0.45, { Size = 0 })
+	tween(bloom, 0.45, { Intensity = 0 })
+	local t = tween(holderScale, 0.45, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+	t.Completed:Wait()
+	blur:Destroy()
+	bloom:Destroy()
+	gui:Destroy()
+end
+
+-- Sürükleme
+local dragging, dragStart, startPos = false, nil, nil
+local function makeDraggable(obj)
+	obj.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = holder.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
+			end)
+		end
+	end)
+end
+local dragConn = UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch) then
+		local d = input.Position - dragStart
+		holder.Position = UDim2.new(
+			startPos.X.Scale, startPos.X.Offset + d.X,
+			startPos.Y.Scale, startPos.Y.Offset + d.Y
+		)
+	end
+end)
+makeDraggable(window)
+makeDraggable(FX)
+
+-- Avatar'ı önceden yükle
+local avatarImage = ""
+task.spawn(function()
+	local ok, img = pcall(function()
+		return Players:GetUserThumbnailAsync(
+			LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100
+		)
+	end)
+	if ok then avatarImage = img end
+end)
+
+------------------------------------------------------------
+-- TEMA DAİRELERİ (hem intro'da hem menüde kullanılıyor)
+------------------------------------------------------------
+local function makeThemeCircles(parent, size, order)
+	local box = create("Frame", {
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = UDim2.fromOffset(0, 0),
+		LayoutOrder = order or 0,
+		Parent = parent,
+	})
+	create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, math.floor(size * 0.4) + 3),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = box,
+	})
+	create("UIPadding", {
+		PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4),
+		PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4),
+		Parent = box,
+	})
+
+	local items = {}
+	for i, def in ipairs(CIRCLES) do
+		local btn = create("TextButton", {
+			Text = "",
+			AutoButtonColor = false,
+			BackgroundColor3 = def[3] and Color3.new(1, 1, 1) or def[2],
+			BorderSizePixel = 0,
+			Size = UDim2.fromOffset(size, size),
+			LayoutOrder = i,
+			Parent = box,
+		})
+		corner(btn)
+		if def[3] then
+			create("UIGradient", {
+				Color = ColorSequence.new(def[2], def[3]),
+				Rotation = 45,
+				Parent = btn,
+			})
+		end
+		local stroke = create("UIStroke", {
+			Thickness = 1.5,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Parent = btn,
+		})
+		local sc = create("UIScale", { Scale = 1, Parent = btn })
+		addHover(btn, sc, 1.18, 0.92)
+		btn.MouseButton1Click:Connect(function()
+			applyTheme(def[1])
+		end)
+		items[i] = { name = def[1], stroke = stroke, scale = sc }
+	end
+
+	table.insert(themeListeners, function(instant)
+		local theme = THEMES[currentTheme]
+		for _, item in ipairs(items) do
+			local sel = item.name == currentTheme
+			tween(item.stroke, instant and 0 or 0.4, {
+				Color = theme.Text,
+				Transparency = sel and 0 or 0.65,
+				Thickness = sel and 3 or 1.5,
+			})
+		end
+	end)
+
+	return box, items
+end
+
+------------------------------------------------------------
+-- INTRO (Welcome To Reaper)
+------------------------------------------------------------
+local intro = create("CanvasGroup", {
+	Name = "Intro",
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromScale(1, 1),
+	ZIndex = 2,
+	Parent = window,
+})
+local introScale = create("UIScale", { Scale = 1, Parent = intro })
+makeDraggable(intro)
+
+local titleRow = create("Frame", {
+	Name = "Title",
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.36),
+	Size = UDim2.new(1, 0, 0, 70),
+	Parent = intro,
+})
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Parent = titleRow,
+})
+
+local TITLE_FONT, TITLE_SIZE = Enum.Font.GothamBlack, 46
+local letters = {}
+for i = 1, #CONFIG.WelcomeText do
+	local ch = CONFIG.WelcomeText:sub(i, i)
+	local w = (ch == " ") and 14 or TextService:GetTextSize(ch, TITLE_SIZE, TITLE_FONT, Vector2.new(500, 500)).X
+	local slot = create("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(w + 1, 64),
+		LayoutOrder = i,
+		Parent = titleRow,
+	})
+	letters[i] = label({
+		Text = ch,
+		Font = TITLE_FONT,
+		TextSize = TITLE_SIZE,
+		TextTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Parent = slot,
+	}, "Text")
+end
+
+-- Harf harf giriş + hafif dalga animasyonu
+local t0 = os.clock()
+local waveConn = RunService.Heartbeat:Connect(function()
+	local t = os.clock() - t0
+	for i, l in ipairs(letters) do
+		local p = math.clamp((t - 0.25 - i * 0.055) / 0.7, 0, 1)
+		local e = 1 - (1 - p) ^ 3
+		local wave = math.sin(t * 2.2 + i * 0.45) * 3 * e
+		l.Position = UDim2.fromOffset(0, (1 - e) * 28 + wave)
+		l.TextTransparency = 1 - e
+	end
+end)
+
+local line = bind(create("Frame", {
+	BorderSizePixel = 0,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.36, 48),
+	Size = UDim2.fromOffset(0, 3),
+	Parent = intro,
+}), "BackgroundColor3", "Text")
+corner(line)
+
+local discordBtn = create("TextButton", {
+	Text = CONFIG.Discord,
+	AutoButtonColor = false,
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamMedium,
+	TextSize = 15,
+	TextTransparency = 1,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.55),
+	Size = UDim2.fromOffset(300, 26),
+	Parent = intro,
+})
+bind(discordBtn, "TextColor3", "SubText")
+discordBtn.MouseButton1Click:Connect(function()
+	local ok = pcall(function() setclipboard(CONFIG.Discord) end)
+	if ok then
+		discordBtn.Text = "Copied to clipboard!"
+		task.delay(1.5, function()
+			if discordBtn.Parent then discordBtn.Text = CONFIG.Discord end
+		end)
+	end
+end)
+
+local introCircles, introItems = makeThemeCircles(intro, 34, 0)
+introCircles.AnchorPoint = Vector2.new(0.5, 0.5)
+introCircles.Position = UDim2.fromScale(0.5, 0.73)
+for _, item in ipairs(introItems) do item.scale.Scale = 0 end
+
+------------------------------------------------------------
+-- ANA MENÜ
+------------------------------------------------------------
+local menu = create("CanvasGroup", {
+	Name = "Menu",
+	BackgroundTransparency = 1,
+	Size = UDim2.fromScale(1, 1),
+	GroupTransparency = 1,
+	Visible = false,
+	ZIndex = 2,
+	Parent = window,
+})
+
+-- Topbar
+local topbar = create("Frame", {
+	BackgroundTransparency = 1,
+	Size = UDim2.new(1, 0, 0, 64),
+	Parent = menu,
+})
+makeDraggable(topbar)
+
+local left = create("Frame", {
+	BackgroundTransparency = 1,
+	AutomaticSize = Enum.AutomaticSize.X,
+	Position = UDim2.fromOffset(24, 0),
+	Size = UDim2.new(0, 0, 1, 0),
+	Parent = topbar,
+})
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	Padding = UDim.new(0, 14),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Parent = left,
+})
+
+local logo = label({
+	Text = CONFIG.Name,
+	Font = Enum.Font.GothamBlack,
+	TextSize = 30,
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(0, 0, 0, 40),
+	LayoutOrder = 1,
+	Parent = left,
+}, "Text")
+-- Logo üzerinde gezen parlama efekti
+local shimmer = create("UIGradient", {
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.4, 0),
+		NumberSequenceKeypoint.new(0.5, 0.6),
+		NumberSequenceKeypoint.new(0.6, 0),
+		NumberSequenceKeypoint.new(1, 0),
+	}),
+	Offset = Vector2.new(-1, 0),
+	Parent = logo,
+})
+TweenService:Create(
+	shimmer,
+	TweenInfo.new(2.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false, 1.2),
+	{ Offset = Vector2.new(1, 0) }
+):Play()
+
+makeThemeCircles(left, 20, 2)
+
+-- Sağ üst: isim + avatar
+local right = create("Frame", {
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -62, 0, 32),
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(0, 0, 0, 44),
+	Parent = topbar,
+})
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	HorizontalAlignment = Enum.HorizontalAlignment.Right,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	Padding = UDim.new(0, 10),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Parent = right,
+})
+
+local nameBox = create("Frame", {
+	BackgroundTransparency = 1,
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(0, 0, 1, 0),
+	LayoutOrder = 1,
+	Parent = right,
+})
+create("UIListLayout", {
+	HorizontalAlignment = Enum.HorizontalAlignment.Right,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Parent = nameBox,
+})
+label({
+	Text = LocalPlayer.DisplayName,
+	Font = Enum.Font.GothamBold,
+	TextSize = 15,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(0, 0, 0, 19),
+	LayoutOrder = 1,
+	Parent = nameBox,
+}, "Text")
+label({
+	Text = "@" .. LocalPlayer.Name,
+	Font = Enum.Font.Gotham,
+	TextSize = 12,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(0, 0, 0, 14),
+	LayoutOrder = 2,
+	Parent = nameBox,
+}, "SubText")
+
+local avatar = bind(create("ImageLabel", {
+	BorderSizePixel = 0,
+	Size = UDim2.fromOffset(44, 44),
+	LayoutOrder = 2,
+	Image = avatarImage,
+	Parent = right,
+}), "BackgroundColor3", "Surface")
+corner(avatar)
+bind(create("UIStroke", { Thickness = 2, Parent = avatar }), "Color", "Accent")
+task.spawn(function()
+	local tries = 0
+	while avatarImage == "" and tries < 50 do task.wait(0.1) tries += 1 end
+	if avatar.Parent then avatar.Image = avatarImage end
+end)
+
+-- Kapat butonu
+local closeBtn = bind(create("TextButton", {
+	Text = "×",
+	Font = Enum.Font.GothamBold,
+	TextSize = 22,
+	AutoButtonColor = false,
+	BorderSizePixel = 0,
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -18, 0, 32),
+	Size = UDim2.fromOffset(30, 30),
+	Parent = topbar,
+}), "BackgroundColor3", "Surface")
+bind(closeBtn, "TextColor3", "SurfaceText")
+corner(closeBtn)
+local closeScale = create("UIScale", { Scale = 1, Parent = closeBtn })
+addHover(closeBtn, closeScale, 1.12, 0.9)
+closeBtn.MouseEnter:Connect(function()
+	tween(closeBtn, 0.2, { BackgroundColor3 = Color3.fromRGB(235, 70, 70), TextColor3 = Color3.new(1, 1, 1) })
+end)
+closeBtn.MouseLeave:Connect(function()
+	local th = THEMES[currentTheme]
+	tween(closeBtn, 0.2, { BackgroundColor3 = th.Surface, TextColor3 = th.SurfaceText })
+end)
+closeBtn.MouseButton1Click:Connect(closeGui)
+
+-- Çizgi
+bind(create("Frame", {
+	BorderSizePixel = 0,
+	Position = UDim2.fromOffset(24, 64),
+	Size = UDim2.new(1, -48, 0, 1),
+	Parent = menu,
+}), "BackgroundColor3", "Stroke")
+
+-- İçerik: oyun kartları
+local content = create("Frame", {
+	BackgroundTransparency = 1,
+	Position = UDim2.fromOffset(24, 80),
+	Size = UDim2.new(1, -48, 1, -170),
+	Parent = menu,
+})
+label({
+	Text = "SELECT A GAME",
+	Font = Enum.Font.GothamBold,
+	TextSize = 12,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Size = UDim2.new(1, 0, 0, 18),
+	Parent = content,
+}, "SubText")
+
+local scroll = create("ScrollingFrame", {
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Position = UDim2.fromOffset(0, 24),
+	Size = UDim2.new(1, 0, 1, -24),
+	CanvasSize = UDim2.new(),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollBarThickness = 3,
+	Parent = content,
+})
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6),
+	PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6),
+	Parent = scroll,
+})
+create("UIGridLayout", {
+	CellSize = UDim2.fromOffset(168, 118),
+	CellPadding = UDim2.fromOffset(12, 12),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Parent = scroll,
+})
+
+-- Alt kısım (seçili oyun + Load butonu)
+local selected = nil
+local loading = false
+local firstSelect = true
+
+local info = create("CanvasGroup", {
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 24, 1, -24),
+	Size = UDim2.new(1, -260, 0, 46),
+	GroupTransparency = 1,
+	Parent = menu,
+})
+local selName = label({
+	Text = "",
+	Font = Enum.Font.GothamBold,
+	TextSize = 17,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	Size = UDim2.new(1, 0, 0, 24),
+	Parent = info,
+}, "Text")
+local selStatus = label({
+	Text = "Ready to load",
+	Font = Enum.Font.Gotham,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	Position = UDim2.fromOffset(0, 24),
+	Size = UDim2.new(1, 0, 0, 20),
+	Parent = info,
+}, "SubText")
+
+local loadBtn = bind(create("TextButton", {
+	Text = "Load",
+	Font = Enum.Font.GothamBlack,
+	TextSize = 18,
+	AutoButtonColor = false,
+	BorderSizePixel = 0,
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -24, 1, 80),
+	Size = UDim2.fromOffset(190, 46),
+	Parent = menu,
+}), "BackgroundColor3", "Accent")
+bind(loadBtn, "TextColor3", "AccentText")
+corner(loadBtn, 14)
+create("UIGradient", {
+	Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(210, 210, 210)),
+	Rotation = 90,
+	Parent = loadBtn,
+})
+local loadScale = create("UIScale", { Scale = 1, Parent = loadBtn })
+addHover(loadBtn, loadScale, 1.06, 0.95)
+
+local function setStatus(text, kind)
+	selStatus.Text = text
+	local col = THEMES[currentTheme].SubText
+	if kind == "error" then col = Color3.fromRGB(255, 85, 85)
+	elseif kind == "ok" then col = Color3.fromRGB(80, 215, 125) end
+	tween(selStatus, 0.3, { TextColor3 = col })
+end
+
+-- Kartlar
+local cards = {}
+local function refreshCards(instant)
+	local theme = THEMES[currentTheme]
+	for _, c in ipairs(cards) do
+		local sel = (selected == c.game)
+		tween(c.stroke, instant and 0 or 0.3, {
+			Color = sel and theme.Accent or theme.Stroke,
+			Thickness = sel and 2.5 or 1,
+		})
+	end
+end
+table.insert(themeListeners, refreshCards)
+
+local function selectGame(g)
+	if loading then return end
+	selected = g
+	refreshCards()
+	selName.Text = g.Name
+	setStatus("Ready to load")
+
+	if firstSelect then
+		firstSelect = false
+		tween(info, 0.5, { GroupTransparency = 0 })
+		tween(loadBtn, 0.7, { Position = UDim2.new(1, -24, 1, -24) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	else
+		task.spawn(function()
+			tween(loadScale, 0.12, { Scale = 1.12 }).Completed:Wait()
+			tween(loadScale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+		end)
+	end
+end
+
+for i, g in ipairs(GAMES) do
+	local card = bind(create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		BorderSizePixel = 0,
+		LayoutOrder = i,
+		Parent = scroll,
+	}), "BackgroundColor3", "Surface")
+	corner(card, 14)
+	local stroke = create("UIStroke", {
+		Thickness = 1,
+		Color = THEMES[currentTheme].Stroke,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = card,
+	})
+	local sc = create("UIScale", { Scale = 0, Parent = card })
+
+	local iconBox = bind(create("Frame", {
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(16, 16),
+		Size = UDim2.fromOffset(46, 46),
+		Parent = card,
+	}), "BackgroundColor3", "Accent")
+	corner(iconBox, 13)
+	if g.Icon and g.Icon ~= "" then
+		local img = create("ImageLabel", {
+			BackgroundTransparency = 1,
+			Image = g.Icon,
+			Size = UDim2.fromScale(1, 1),
+			Parent = iconBox,
+		})
+		corner(img, 13)
+	else
+		label({
+			Text = g.Name:sub(1, 1):upper(),
+			Font = Enum.Font.GothamBlack,
+			TextSize = 22,
+			Size = UDim2.fromScale(1, 1),
+			Parent = iconBox,
+		}, "AccentText")
+	end
+
+	label({
+		Text = g.Name,
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.new(0, 16, 1, -50),
+		Size = UDim2.new(1, -32, 0, 20),
+		Parent = card,
+	}, "SurfaceText")
+	label({
+		Text = g.Desc or "Click to select",
+		Font = Enum.Font.Gotham,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.new(0, 16, 1, -29),
+		Size = UDim2.new(1, -32, 0, 16),
+		Parent = card,
+	}, "SubText")
+
+	addHover(card, sc, 1.04, 0.97)
+	card.MouseButton1Click:Connect(function() selectGame(g) end)
+	cards[i] = { button = card, stroke = stroke, scale = sc, game = g }
+end
+
+------------------------------------------------------------
+-- LOAD MANTIĞI
+------------------------------------------------------------
+local function runLoad()
+	if loading or not selected then return end
+	local url = selected.Url
+
+	if type(url) ~= "string" or not url:match("^https?://") then
+		setStatus("Under Development", "error")
+		task.spawn(function()
+			tween(loadScale, 0.08, { Scale = 0.9 }).Completed:Wait()
+			tween(loadScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Elastic)
+		end)
+		return
+	end
+
+	loading = true
+	setStatus("Loading...")
+	task.spawn(function()
+		local dots = 0
+		while loading do
+			dots = dots % 3 + 1
+			loadBtn.Text = "Loading" .. string.rep(".", dots)
+			task.wait(0.35)
+		end
+	end)
+
+	task.spawn(function()
+		local fn
+		local ok, err = pcall(function()
+			local src = game:HttpGet(url)
+			local compiled, cerr = loadstring(src)
+			assert(compiled, cerr)
+			fn = compiled
+		end)
+
+		loading = false
+		task.wait(0.05)
+
+		if ok and fn then
+			loadBtn.Text = "Loaded!"
+			setStatus(selected.Name .. " loaded successfully", "ok")
+			task.spawn(fn)
+			if CONFIG.CloseAfterLoad then
+				task.wait(1.2)
+				closeGui()
+			else
+				task.wait(2)
+				loadBtn.Text = "Load"
+			end
+		else
+			loadBtn.Text = "Failed"
+			setStatus(tostring(err):sub(1, 60), "error")
+			tween(loadBtn, 0.25, { BackgroundColor3 = Color3.fromRGB(225, 65, 65) })
+			task.wait(2)
+			loadBtn.Text = "Load"
+			tween(loadBtn, 0.3, { BackgroundColor3 = THEMES[currentTheme].Accent })
+			setStatus("Ready to load")
+		end
+	end)
+end
+loadBtn.MouseButton1Click:Connect(runLoad)
+
+------------------------------------------------------------
+-- AKIŞ: Intro -> Menü
+------------------------------------------------------------
+gui.Destroying:Connect(function()
+	waveConn:Disconnect()
+	dragConn:Disconnect()
+	fxConn:Disconnect()
+end)
+
+applyTheme(CONFIG.DefaultTheme, true)
+
+local function showMenu()
+	menu.Visible = true
+	topbar.Position = UDim2.fromOffset(0, -24)
+	tween(menu, 0.7, { GroupTransparency = 0 })
+	tween(topbar, 0.8, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Quint)
+	for i, c in ipairs(cards) do
+		task.delay(0.2 + (i - 1) * 0.07, function()
+			tween(c.scale, 0.6, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		end)
+	end
+end
+
+task.spawn(function()
+	tween(holderScale, 0.8, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
+	task.wait(1.2)
+	tween(line, 0.8, { Size = UDim2.fromOffset(130, 3) })
+	tween(discordBtn, 0.8, { TextTransparency = 0.1 })
+	for i, item in ipairs(introItems) do
+		task.delay((i - 1) * 0.12, function()
+			tween(item.scale, 0.6, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		end)
+	end
+
+	-- Welcome ekranı toplam 5 sn kalsın
+	task.wait(math.max(0, CONFIG.WelcomeDuration - (os.clock() - t0)))
+	if closing then return end
+
+	-- Çıkış animasyonu
+	tween(intro, 0.7, { GroupTransparency = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	tween(introScale, 0.7, { Scale = 1.15 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	task.wait(0.75)
+	intro.Visible = false
+	waveConn:Disconnect()
+
+	showMenu()
+end)
