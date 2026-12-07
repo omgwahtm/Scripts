@@ -36,7 +36,7 @@ local CONFIG = {
 -- Url  = loadstring linki
 ------------------------------------------------------------
 local GAMES = {
-	{ Name = "Steal a Brainrot", Icon = "rbxassetid://95481166084870", Desc = "Latest Update 2.12.2026", Url = "https://raw.githubusercontent.com/omgwahtm/1/refs/heads/main/steal%20a%20brainrot?token=GHSAT0AAAAAAETGJXRN6LC2PQJ4XCWJWWDQ2YUL2JA" },
+	{ Name = "Steal a Brainrot", Icon = "rbxassetid://95481166084870", Desc = "Latest Update 2.12.2026", Url = "https://raw.githubusercontent.com/omgwahtm/Scripts/refs/heads/main/sab" },
 	{ Name = "Murder Mystery 2", Icon = "rbxassetid://95481166084870", Desc = "6.12.2026", Url = "https://raw.githubusercontent.com/misawww1337-sudo/ReaperFatal/refs/heads/main/mm2" },
 	{ Name = "99 Night In The Forest", Icon = "1", Desc = "Under development", Url = "" },
 }
