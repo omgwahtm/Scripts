@@ -20729,7 +20729,7 @@ local function replaceSharkLogo()
                     lbl.Name = "SharkLabel"
                     lbl.Size = UDim2.fromScale(1, 1)
                     lbl.BackgroundTransparency = 1
-                    lbl.Text = "Shark"
+                    lbl.Text = "Alien"
                     lbl.Font = Enum.Font.GothamBlack
                     lbl.TextSize = 42
                     lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
