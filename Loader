@@ -19,9 +19,9 @@ local LocalPlayer = Players.LocalPlayer
 -- AYARLAR
 ------------------------------------------------------------
 local CONFIG = {
-	Name = "Shark",
+	Name = "Alien",
 	Discord = "discord.gg/sutwEhZcrC",
-	WelcomeText = "Welcome To Shark",
+	WelcomeText = "Welcome To Alien",
 	WelcomeDuration = 5,       -- Welcome kaç saniye kalsın
 	DefaultTheme = "Winter",    -- Sakura / Black / White / Summer / Winter / Halloween / Ramazan
 	CloseAfterLoad = true,     -- Load başarılı olunca menü kapansın mı
